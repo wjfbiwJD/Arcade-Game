@@ -14,11 +14,11 @@
             "scaleInEditor": 1
         },
         "mymap.tmx": {
-            "scale": 0.5,
+            "scale": 0.25,
             "selectedLayer": 2,
             "viewCenter": {
-                "x": 6718,
-                "y": 4405
+                "x": 5844,
+                "y": 6954
             }
         },
         "numbers.tsx": {

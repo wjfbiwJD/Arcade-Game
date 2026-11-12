@@ -1,5 +1,4 @@
 import arcade
-import arcade.gui
 import math
 import logging
 
@@ -8,6 +7,7 @@ import pymunk
 from ai_car_list import AICarList
 import car
 import tracking_car
+import ui_manager
 from action import Action
 from constants import DAMPING, MASS, FRICTION, MAX_VELOCITY, ACCELERATION, CAR_SCALE, TURN_SENSITIVITY, BRAKE_FORCE_MULTIPLIER, CAT_PLAYER, CAT_ENEMY, CAT_WALLS
 
@@ -77,43 +77,14 @@ class GameView(arcade.View):
             wallshape = self.physics.get_physics_object(wall)
             wallshape.shape.filter = pymunk.ShapeFilter(categories=CAT_WALLS, mask=CAT_ENEMY)
 
-        self.ui_manager = arcade.gui.UIManager()
-        self.ui_manager.enable()
-        self.ui_manager_is_enabled = True
-        anchor_layout = arcade.gui.UIAnchorLayout()
-        self.ui_layout = arcade.gui.UIBoxLayout(align="center",vertical=True, space_between=20)
-        anchor_layout.add(self.ui_layout, anchor_x="center", anchor_y="center")
-
-        resume_button = arcade.gui.UIFlatButton(text="Resume", width=max(200, self.window.width // 8), y=200)
-        self.ui_layout.add(resume_button)
-        @resume_button.event("on_click")
-        def on_click_resume(event):
-            self.toggle_gui()
-
-        start_button = arcade.gui.UIFlatButton(text="Start", width=max(200, self.window.width // 8), y=0)
-        self.ui_layout.add(start_button)
-
-        @start_button.event("on_click")
-        def on_click_start(event):
-            self.toggle_gui()
-            self.spawn_ai_cars()
-
-        exit_button = arcade.gui.UIFlatButton(text="Exit", width=max(200, self.window.width // 8), y=0)
-        self.ui_layout.add(exit_button)
-    
-        @exit_button.event("on_click")
-        def on_click_exit(event):
-            self.window.close()
-
-        self.ui_manager.add(anchor_layout)
-        self.toggle_gui()
+        self.ui = ui_manager.MenuUI(self.window)
 
         logger.info("Switched to GameView")
     #
     #
     def on_hide_view(self):
         """ Handles what to do when the window switches away from this view """
-        self.ui_manager.disable()
+        self.ui.disable()
         
     #
     #
@@ -132,7 +103,7 @@ class GameView(arcade.View):
 
         self.player_list.draw()
         self.ai_cars.car_text_batch.draw()
-        self.ui_manager.draw()
+        self.ui.draw()
         
     #
     #
@@ -199,19 +170,19 @@ class GameView(arcade.View):
             self.ai_cars.debug_print() """
 
         if arcade.key.ESCAPE == key:
-            self.toggle_gui()
+            self.ui.toggle_gui()
 
         elif arcade.key.N == key:
             self.noclip = not self.noclip
             if self.noclip:
-                for car_ in self.player_list:
-                    obj = self.physics.get_physics_object(car_)
-                    obj.shape.filter = pymunk.ShapeFilter(categories=CAT_PLAYER, mask=0)
+                
+                obj = self.physics.get_physics_object(self.player)
+                obj.shape.filter = pymunk.ShapeFilter(categories=CAT_WALLS|CAT_ENEMY, mask=0)
 
             else:
-                for car_ in self.player_list:
-                    obj = self.physics.get_physics_object(car_)
-                    obj.shape.filter = pymunk.ShapeFilter(categories=CAT_PLAYER, mask=CAT_ENEMY | CAT_WALLS)
+               
+                obj = self.physics.get_physics_object(self.player)
+                obj.shape.filter = pymunk.ShapeFilter(categories=CAT_ENEMY | CAT_WALLS, mask=CAT_ENEMY | CAT_WALLS)
 
 
     def on_key_release(self, key: int, modifiers: int):
@@ -255,12 +226,7 @@ class GameView(arcade.View):
         """ Handles what to do when the mouse leaves the window area """
         
         
-    def toggle_gui(self):
-        if self.ui_manager_is_enabled:
-            self.ui_layout.visible = False
-        else:
-            self.ui_layout.visible = True
-        self.ui_manager_is_enabled = not self.ui_manager_is_enabled
+    
 
 
     def spawn_ai_cars(self):

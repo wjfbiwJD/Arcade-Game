@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.11.2" name="Hitboxes" tilewidth="128" tileheight="128" tilecount="29" columns="0">
+<tileset version="1.10" tiledversion="1.11.2" name="Hitboxes" tilewidth="128" tileheight="128" tilecount="31" columns="0">
  <grid orientation="orthogonal" width="1" height="1"/>
  <tile id="0">
   <image source="../racing-pack/hitboxes/hitboxes/road_asphalt07.png" width="128" height="128"/>
@@ -87,5 +87,11 @@
  </tile>
  <tile id="28">
   <image source="../racing-pack/hitboxes/hitboxes/road_asphalt43.png" width="128" height="128"/>
+ </tile>
+ <tile id="29">
+  <image source="../racing-pack/hitboxes/hitboxes/LeftRight.png" width="128" height="128"/>
+ </tile>
+ <tile id="30">
+  <image source="../racing-pack/hitboxes/hitboxes/UpDown.png" width="128" height="128"/>
  </tile>
 </tileset>
