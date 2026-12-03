@@ -1,3 +1,5 @@
+import json
+
 import arcade
 import random
 from ai_car import AICar
@@ -126,6 +128,9 @@ class AICarList(arcade.SpriteList):
         if best_progress > self.best_progress:
             self.best_progress = best_progress
             self.generations_without_improvement = 0
+            self.best_movements = self._movements_to_list(
+                best_car.recorded_movements
+            )
         else:
             self.generations_without_improvement += 1
 
@@ -283,3 +288,24 @@ class AICarList(arcade.SpriteList):
         traveled = passed_length + (segment_length * frac)
         progress = (traveled / total_course_length) * 100.0
         return max(0.0, min(100.0, progress))
+
+    def save_best_movements(self, filename:str):
+            """ Saves the movements to a JSON file """
+            with open(filename, 'w') as f:
+                json.dump({
+                    "generation": self.generation,
+                    "best_movements": self.best_movements,
+                    "best_progress": self.best_progress,
+                    "generations_without_improvement": self.generations_without_improvement
+                }, f)
+
+    def load_best_movements(self, filename:str, record_movements:bool = False):
+            """ Loads the movements from a JSON file """
+            with open(filename, 'r') as f:
+                data = json.load(f)
+                self.movements = data["best_movements"]
+                self.generation = data["generation"]
+                self.best_progress = data["best_progress"]
+                self.generations_without_improvement = data["generations_without_improvement"]
+                self.replay_movements = True
+                self.current_frame = []

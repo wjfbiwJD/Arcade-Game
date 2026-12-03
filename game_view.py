@@ -62,9 +62,10 @@ class GameView(arcade.View):
         self.player_list.append(self.player)
 
         self.noclip = False
+        self.num_cars = 30
 
         # Modification #2
-        self.ai_cars = AICarList(30, self.checkpoints, os.path.join(d, "Assets/racing-pack/PNG/Cars/car_red_1.png"), CAR_SCALE)
+        self.ai_cars = None
         
 
         self.keys = set()
@@ -102,7 +103,9 @@ class GameView(arcade.View):
             self.tilemap.sprite_lists[layer].draw()            
 
         self.player_list.draw()
-        self.ai_cars.car_text_batch.draw()
+        if self.ai_cars is not None:
+            self.ai_cars.car_text_batch.draw()
+
         self.ui.draw()
         
     #
@@ -132,8 +135,9 @@ class GameView(arcade.View):
         for car in self.player_list:
             if car.replay_movements:
                 car.update(delta_time)
-
-        self.ai_cars.eval_generation()
+                
+        if self.ai_cars is not None:
+            self.ai_cars.eval_generation()
             
         self.physics.step(delta_time)
 
@@ -230,6 +234,7 @@ class GameView(arcade.View):
 
 
     def spawn_ai_cars(self):
+        self.ai_cars = AICarList(self.num_cars, self.checkpoints, os.path.join(d, "Assets/racing-pack/PNG/Cars/car_red_1.png"), CAR_SCALE)
         if len(self.ai_cars) == 0:
             self.ai_cars.generate_cars(self.spawnpoints[1])
             self.player_list.extend(self.ai_cars)
@@ -246,8 +251,7 @@ class GameView(arcade.View):
 
         else:
             for c in self.ai_cars:
-                c.reset(self.spawnpoints[1], 0)
-            
+                c.reset(self.spawnpoints[1], 0)            
         
 if __name__ == "__main__":
     import main
